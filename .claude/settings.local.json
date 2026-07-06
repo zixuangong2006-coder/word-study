@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(brew install *)",
+      "Bash(mkdir -p app/api/admin/import/\\\\[taskId\\\\])",
+      "Bash(mkdir -p app/admin/books/new app/admin/books/\\\\[id\\\\]/import)",
+      "Bash(brew services *)",
+      "Bash(/opt/homebrew/opt/postgresql@16/bin/createdb vocabulary_app)",
+      "Bash(npx prisma *)",
+      "WebSearch",
+      "Bash(curl -s \"https://api.dictionaryapi.dev/api/v2/entries/en/hello\")",
+      "Bash(curl -s \"https://api.dictionaryapi.dev/api/v2/entries/en/example\")"
+    ],
+    "additionalDirectories": [
+      "/Users/gzx2006/背单词APP/app/api/admin/import",
+      "/Users/gzx2006/背单词APP/app/admin/books/[id]"
+    ]
+  }
+}

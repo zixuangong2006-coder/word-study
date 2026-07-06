@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  phone         String         @unique
+  createdAt     DateTime       @default(now())
+  lastLoginAt   DateTime?
+  userWordBooks UserWordBook[]
+  wordProgress  UserWordProgress[]
+  dailyCheckIns DailyCheckIn[]
+
+  @@map("users")
+}
+
+model WordBook {
+  id          String        @id @default(cuid())
+  name        String
+  type        String        // 难度级别 + 考试类型，如 "初级,CET-4"
+  totalWords  Int           @default(0)
+  description String?
+  createdAt   DateTime      @default(now())
+  words       Word[]
+  userBooks   UserWordBook[]
+  importTasks ImportTask[]
+
+  @@map("word_books")
+}
+
+model Word {
+  id                  String    @id @default(cuid())
+  wordBookId          String
+  word                String
+  pronunciation       String?
+  meaning             String
+  exampleSentence     String?
+  exampleTranslation  String?
+  createdAt           DateTime  @default(now())
+  wordBook            WordBook  @relation(fields: [wordBookId], references: [id], onDelete: Cascade)
+  userProgress        UserWordProgress[]
+
+  @@index([wordBookId])
+  @@map("words")
+}
+
+model UserWordBook {
+  id          String     @id @default(cuid())
+  userId      String
+  wordBookId  String
+  startedAt   DateTime   @default(now())
+  progress    Int        @default(0) // 已完成单词数
+  status      Status     @default(IN_PROGRESS)
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wordBook    WordBook   @relation(fields: [wordBookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, wordBookId])
+  @@index([userId])
+  @@index([wordBookId])
+  @@map("user_word_books")
+}
+
+model UserWordProgress {
+  id            String    @id @default(cuid())
+  userId        String
+  wordId        String
+  masteryLevel  Int       @default(0) // 0-5
+  nextReviewAt  DateTime  @default(now())
+  lastReviewAt  DateTime?
+  reviewCount   Int       @default(0)
+  correctCount  Int       @default(0)
+  easeFactor    Float     @default(2.5) // SM-2 难度因子
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word          Word      @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, wordId])
+  @@index([userId])
+  @@index([wordId])
+  @@index([nextReviewAt])
+  @@map("user_word_progress")
+}
+
+model DailyCheckIn {
+  id            String   @id @default(cuid())
+  userId        String
+  date          DateTime @default(now())
+  wordsLearned  Int      @default(0)
+  wordsReviewed Int      @default(0)
+  duration      Int      @default(0) // 学习时长（分钟）
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
+  @@map("daily_check_ins")
+}
+
+enum Status {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ImportStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model ImportTask {
+  id            String       @id @default(cuid())
+  wordBookId    String
+  wordBook      WordBook     @relation(fields: [wordBookId], references: [id], onDelete: Cascade)
+  status        ImportStatus @default(PENDING)
+  totalWords    Int
+  importedWords Int          @default(0)
+  error         String?
+  startedAt     DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime     @default(now())
+
+  @@index([wordBookId])
+  @@index([status])
+  @@map("import_tasks")
+}

@@ -1,0 +1,299 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Patrick+Hand&display=swap');
+
+  :root {
+    /* 复古笔记本配色 - 米黄纸张 */
+    --background: 40 33% 95%; /* 米黄色 */
+    --foreground: 20 10% 20%; /* 深褐色墨水 */
+    --card: 40 33% 92%; /* 纸张背景 */
+    --card-foreground: 20 10% 20%;
+    --popover: 40 33% 92%;
+    --popover-foreground: 20 10% 20%;
+    --primary: 30 60% 35%; /* 深棕色 - 皮革封面 */
+    --primary-foreground: 40 33% 95%;
+    --secondary: 30 20% 75%; /* 浅棕色 */
+    --secondary-foreground: 20 10% 20%;
+    --muted: 30 20% 75%;
+    --muted-foreground: 20 10% 40%;
+    --accent: 0 70% 50%; /* 红色铅笔 */
+    --accent-foreground: 40 33% 95%;
+    --destructive: 0 60% 40%;
+    --destructive-foreground: 40 33% 95%;
+    --border: 30 20% 70%;
+    --input: 30 20% 70%;
+    --ring: 30 60% 35%;
+    --radius: 0.3rem;
+
+    /* 手写字体 */
+    --font-handwritten: 'Caveat', cursive;
+    --font-notebook: 'Patrick Hand', cursive;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    /* 米黄纸张纹理背景 */
+    background-color: hsl(var(--background));
+    background-image:
+      /* 纸张纹理 */
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(180, 160, 140, 0.03) 2px,
+        rgba(180, 160, 140, 0.03) 4px
+      ),
+      /* 轻微的噪点 */
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+    background-size: 100% 100%, 400px 400px;
+    color: hsl(var(--foreground));
+    font-family: var(--font-notebook);
+  }
+}
+
+@layer utilities {
+  /* 手写字体样式 */
+  .font-handwritten {
+    font-family: var(--font-handwritten);
+    font-weight: 500;
+  }
+
+  /* 笔记本纸张卡片 */
+  .notebook-card {
+    background: hsl(var(--card));
+    /* 横线纸纹理 */
+    background-image:
+      repeating-linear-gradient(
+        transparent,
+        transparent 24px,
+        rgba(60, 50, 40, 0.15) 24px,
+        rgba(60, 50, 40, 0.15) 25px
+      );
+    border: 2px solid hsl(var(--primary));
+    box-shadow:
+      /* 皮革封面质感边缘 */
+      inset 0 0 20px rgba(80, 60, 40, 0.2),
+      /* 纸张阴影 */
+      4px 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    position: relative;
+  }
+
+  /* 单词标题 - 大号手写体 */
+  .word-title {
+    font-family: var(--font-handwritten);
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: hsl(var(--foreground));
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.1);
+    letter-spacing: 0.05em;
+  }
+
+  /* 铅笔图标按钮 */
+  .pencil-button {
+    background: hsl(30, 60%, 35%);
+    color: hsl(40, 33%, 95%);
+    border: 3px solid hsl(20, 50%, 30%);
+    border-radius: 50%;
+    padding: 0.5rem;
+    box-shadow:
+      inset 2px 2px 4px rgba(255, 255, 255, 0.2),
+      inset -2px -2px 4px rgba(0, 0, 0, 0.2),
+      3px 3px 6px rgba(0, 0, 0, 0.3);
+    transition: all 0.2s;
+
+    &:hover {
+      transform: scale(1.1);
+      box-shadow:
+        inset 2px 2px 4px rgba(255, 255, 255, 0.3),
+        inset -2px -2px 4px rgba(0, 0, 0, 0.3),
+        4px 4px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+
+  /* 评分按钮 - 彩色铅笔风格 */
+  .rating-button {
+    font-family: var(--font-handwritten);
+    border: 2px solid currentColor;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  /* ===== 动画效果 ===== */
+
+  /* 卡片翻转动画 */
+  .flip-card {
+    perspective: 1000px;
+  }
+
+  .flip-card-inner {
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+
+  .flip-card.flipped .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-card-front,
+  .flip-card-back {
+    backface-visibility: hidden;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+
+  .flip-card-back {
+    transform: rotateY(180deg);
+  }
+
+  /* 悬浮动画 */
+  .hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  /* 点击反馈动画 */
+  .click-bounce {
+    transition: transform 0.1s ease;
+  }
+
+  .click-bounce:active {
+    transform: scale(0.95);
+  }
+
+  /* 进度条动画 */
+  .progress-bar {
+    transition: width 0.5s ease-out;
+  }
+
+  /* 按钮涟漪效果 */
+  .ripple-button {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ripple-button::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.3) 10%, transparent 10%);
+    background-repeat: no-repeat;
+    background-position: 50%;
+    transform: scale(10, 10);
+    opacity: 0;
+    transition: transform 0.5s, opacity 1s;
+  }
+
+  .ripple-button:active::after {
+    transform: scale(0, 0);
+    opacity: 0.3;
+    transition: 0s;
+  }
+
+  /* 渐入动画 */
+  .fade-in {
+    animation: fadeIn 0.5s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* 弹跳动画 */
+  .bounce-in {
+    animation: bounceIn 0.6s ease-out;
+  }
+
+  @keyframes bounceIn {
+    0% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+    70% {
+      transform: scale(0.9);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* 滑动动画 */
+  .slide-up {
+    animation: slideUp 0.4s ease-out;
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* 心跳动画（用于重要提示） */
+  .pulse {
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+  }
+
+  /* 铅笔书写动画 */
+  .writing {
+    animation: writing 0.8s ease-out;
+  }
+
+  @keyframes writing {
+    0% {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+    }
+    100% {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+    }
+  }
+}
